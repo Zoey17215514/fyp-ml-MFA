@@ -1,0 +1,96 @@
+{
+  "data": {
+    "rows": 31269264,
+    "positives": 3097041,
+    "rtt_missing": 0.9591952340163811
+  },
+  "label": "attack_or_ato",
+  "thresholds": {
+    "medium": 28.12,
+    "high": 55.14
+  },
+  "threshold_source": "budget: Medium = top 15%, High = top 3% of logins (validation)",
+  "train_neg_sample_rate": 0.030290574451657303,
+  "rf_weight": 0.5,
+  "validation": {
+    "pr_auc": 0.47301442552662704,
+    "roc_auc": 0.892680532424075,
+    "precision_at_medium": 0.4134492404926111,
+    "recall_at_medium": 0.6144869954787546,
+    "f1_at_medium": 0.4943092240214689,
+    "tiers": [
+      {
+        "tier": "Low",
+        "logins_est": 2657743,
+        "attacks": 121676,
+        "attack_rate": 0.04578170282683075
+      },
+      {
+        "tier": "Medium",
+        "logins_est": 375325,
+        "attacks": 138787,
+        "attack_rate": 0.3697786059381453
+      },
+      {
+        "tier": "High",
+        "logins_est": 93766,
+        "attacks": 55158,
+        "attack_rate": 0.5882537910139034
+      }
+    ]
+  },
+  "test": {
+    "pr_auc": 0.3411120351031297,
+    "roc_auc": 0.814182443013982,
+    "precision_at_medium": 0.3164655617299848,
+    "recall_at_medium": 0.20983287142496473,
+    "f1_at_medium": 0.25234685623837544,
+    "tiers": [
+      {
+        "tier": "Low",
+        "logins_est": 5791613,
+        "attacks": 553968,
+        "attack_rate": 0.09565003976107424
+      },
+      {
+        "tier": "Medium",
+        "logins_est": 393935,
+        "attacks": 91764,
+        "attack_rate": 0.23294200388437047
+      },
+      {
+        "tier": "High",
+        "logins_est": 70915,
+        "attacks": 55345,
+        "attack_rate": 0.7804415506167551
+      }
+    ]
+  },
+  "test_ablation": {
+    "RF only": 0.27160348670684487,
+    "SVM only": 0.2506814881719477
+  },
+  "rf_feature_importance": {
+    "country_freq": 0.2526528072353605,
+    "asn_freq": 0.19710804278164676,
+    "ip_fail_log": 0.18327305925156565,
+    "ip_users_log": 0.14471583073556657,
+    "ip_hist_log": 0.13536220049246417,
+    "gap_log": 0.022617086328865006,
+    "hist_log": 0.015936266691262784,
+    "prior_fail_log": 0.014613503583935565,
+    "login_success": 0.008705042434619824,
+    "new_ip": 0.0040043308886866325,
+    "hour_sin": 0.003729424731757882,
+    "ip_new_user": 0.0035125759053039997,
+    "rtt_log": 0.0033293642286539456,
+    "hour_cos": 0.0023091026930717466,
+    "has_rtt": 0.002249287340726179,
+    "dow_sin": 0.0015030944895134157,
+    "new_device": 0.0013237232404091047,
+    "dow_cos": 0.0010378422781510135,
+    "new_asn": 0.000816186276344286,
+    "has_gap": 0.0006276088767338089,
+    "new_country": 0.0005736195153612852
+  }
+}

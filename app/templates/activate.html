@@ -1,0 +1,29 @@
+{% extends 'base_auth.html' %}
+{% block title %}Confirm — SecureBank{% endblock %}
+{% block side %}<h1>Quick<br>confirmation.</h1><p>Confirm that this request was you.</p>{% endblock %}
+{% block form %}
+{% from '_macros.html' import icon %}
+{% if state == 'confirm' %}
+  <div class="step-icon warn">{{ icon('mail') }}</div>
+  <h2>Was this you?</h2>
+  <div class="sub">A sign-in from a device or location we don't recognise is waiting for your confirmation.</div>
+  <div class="risk-context-card"><strong>{{ a.device_label }}</strong><br>Country {{ a.country }} · network {{ a.asn }}<br>IP <span class="mono">{{ a.ip }}</span><br>{{ a.timestamp|localtime }}</div>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn-primary-navy">Yes, this was me</button></form>
+  <div class="auth-footnote">Not you? Close this page and change your password.</div>
+{% elif state == 'done' %}
+  <div class="step-icon ok">{{ icon('check') }}</div>
+  <h2>Login confirmed</h2><div class="sub">Return to the original login window and press “I've confirmed — continue”.</div>
+{% elif state == 'account' %}
+  <div class="step-icon">{{ icon('mail') }}</div>
+  <h2>Activate your account</h2>
+  <div class="sub">Confirm that <strong>{{ u.email }}</strong> is your e-mail address to activate the account <strong>{{ u.username }}</strong>.</div>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn-primary-navy">Activate my account</button></form>
+{% elif state == 'account_done' %}
+  <div class="step-icon ok">{{ icon('check') }}</div>
+  <h2>Account activated</h2><div class="sub">Your e-mail is confirmed. Log in to continue — you'll be asked to link your authenticator app on your first step-up.</div>
+  <a href="{{ url_for('auth.login') }}" class="btn-primary-navy d-block text-decoration-none" style="text-align:center;">Go to log in</a>
+{% else %}
+  <h2>Link not valid</h2><div class="sub">{{ {'expired':'This link has expired.','invalid':'This link is not valid.','used':'This link was already used or is no longer valid.'}[state] }}</div>
+  <a href="{{ url_for('auth.login') }}" class="btn-outline-flat d-block text-decoration-none" style="text-align:center;">Back to login</a>
+{% endif %}
+{% endblock %}

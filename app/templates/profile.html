@@ -1,0 +1,28 @@
+{% extends 'base_app.html' %}
+{% block title %}Account Settings — SecureBank{% endblock %}
+{% block heading %}Account settings{% endblock %}
+{% block content %}
+<div class="card-flat mb-4">
+  <div class="section-title">Profile</div>
+  <table class="table-flat">
+    <tr><td style="width:200px;color:var(--ink-600);">Username</td><td>{{ me.username }}</td></tr>
+    <tr><td style="color:var(--ink-600);">Email</td><td>{{ me.email }}</td></tr>
+    <tr><td style="color:var(--ink-600);">Member since</td><td>{{ me.created_at|localtime('%d %b %Y') }}</td></tr>
+  </table>
+</div>
+<div class="card-flat mb-4">
+  <div class="section-title">Change email</div>
+  <p style="font-size:13.5px;color:var(--ink-600);">Activation, confirmation and password-reset e-mails are sent to this address.</p>
+  <form method="post" action="{{ url_for('customer.change_email') }}" style="max-width:360px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <div class="mb-2"><input name="email" type="email" class="form-control" placeholder="new email address" required></div>
+    <div class="mb-2"><input name="password" type="password" class="form-control" placeholder="confirm with your password" required></div>
+    <button class="btn-teal">Update email</button>
+  </form>
+</div>
+<div class="card-flat">
+  <div class="section-title">Authenticator app (TOTP)</div>
+  <p style="font-size:13.5px;color:var(--ink-600);">Status: <span class="badge-status {{ 'active' if me.totp_enabled else 'blocked' }}">{{ 'Linked' if me.totp_enabled else 'Not linked' }}</span></p>
+  <a href="{{ url_for('auth.totp_setup') }}" class="btn-teal text-decoration-none">Show QR code / re-link</a>
+</div>
+{% endblock %}

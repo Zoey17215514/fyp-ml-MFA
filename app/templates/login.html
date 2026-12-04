@@ -1,0 +1,46 @@
+{% extends 'base_auth.html' %}
+{% block title %}Log In — SecureBank{% endblock %}
+{% block side %}
+  <h1>Every login is evaluated,<br>not just checked.</h1>
+  <p>We look at where you're signing in from, the device you're using, and how it compares to your usual activity — so most logins stay effortless, and only unusual ones need extra verification.</p>
+  <div class="signal-list">
+    <div class="signal-item"><span class="dot"></span> Device & location awareness</div>
+    <div class="signal-item"><span class="dot"></span> Step-up verification only when needed</div>
+    <div class="signal-item"><span class="dot"></span> Full visibility into your login history</div>
+  </div>
+{% endblock %}
+{% block form %}
+<form method="post" id="loginForm">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <input type="hidden" name="rtt" id="rtt">
+  <h2>Welcome back</h2>
+  <div class="sub">Log in to your SecureBank account.</div>
+  <div class="mb-3"><label class="form-label">Username</label>
+    <input name="username" class="form-control" value="{{ (form or {}).get('username','') }}" autocomplete="username" required autofocus></div>
+  <div class="mb-2"><label class="form-label">Password</label>
+    <input name="password" type="password" class="form-control" autocomplete="current-password" required></div>
+  <div class="mb-4 text-end"><a class="link-sm" href="{{ url_for('auth.forgot') }}">Forgot password?</a></div>
+
+  {% if demo_mode %}
+  <div class="demo-panel">
+    <div class="demo-title">Demo panel <span>(prototype only)</span></div>
+    <label class="form-label" style="font-size:12px;">Simulate login context</label>
+    <select name="scenario" class="form-select form-select-sm">
+      {% for k, v in scenarios.items() %}<option value="{{ k }}" {{ 'selected' if (form or {}).get('scenario')==k }}>{{ v }}</option>{% endfor %}
+    </select>
+    <div class="demo-hint">Demo accounts: <b>jasmine</b> / Demo@1234 · <b>admin</b> / Admin@1234</div>
+  </div>
+  {% endif %}
+
+  <button type="submit" class="btn-primary-navy mt-3">Log in securely</button>
+  <div class="auth-footnote">New to SecureBank? <a href="{{ url_for('auth.register') }}">Open an account</a></div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+try{sessionStorage.removeItem('mfaRemind')}catch(e){}
+// Client-measured round-trip time (ms): time to fetch a tiny static file; sent as a context signal.
+(async () => { try { const t0 = performance.now(); await fetch("{{ url_for('static', filename='css/style.css') }}", {cache:'no-store', method:'HEAD'});
+  document.getElementById('rtt').value = Math.round(performance.now() - t0); } catch(e){} })();
+</script>
+{% endblock %}

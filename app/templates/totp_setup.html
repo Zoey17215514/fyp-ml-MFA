@@ -1,0 +1,24 @@
+{% extends 'base_auth.html' %}
+{% block title %}Link authenticator — SecureBank{% endblock %}
+{% block side %}
+  <h1>Link your<br>authenticator app.</h1>
+  <p>Scan the QR code with Google Authenticator, Microsoft Authenticator or any TOTP app. We'll ask for a 6-digit code when you log in from a new device or when something else looks unusual.</p>
+{% endblock %}
+{% block form %}
+{% from '_macros.html' import icon %}
+<form method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <div class="step-icon">{{ icon('key') }}</div>
+  <h2>Scan and confirm</h2>
+  <div class="sub">Then enter the 6-digit code shown in the app.</div>
+  <div class="text-center mb-3"><img src="{{ qr }}" alt="TOTP QR code" width="180" height="180" style="border:1px solid var(--border);border-radius:8px;"></div>
+  <div class="mb-3" style="font-size:12.5px;color:var(--ink-600);">Can't scan? Enter this key manually:<br><span class="mono" style="user-select:all;">{{ secret }}</span></div>
+  <div class="mb-3"><input name="code" class="form-control text-center" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" required></div>
+  <button class="btn-primary-navy">Confirm and finish</button>
+</form>
+{% endblock %}
+{% block scripts %}
+{% if first_time %}<script>
+if (window.Swal) Swal.fire({icon:'success', title:'E-mail confirmed', text:'Last step: link an authenticator app so new devices can be verified with a code.', confirmButtonText:'Let\'s do it', confirmButtonColor:'#0A3282'});
+</script>{% endif %}
+{% endblock %}

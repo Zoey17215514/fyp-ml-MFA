@@ -1,0 +1,20 @@
+{% extends 'base_auth.html' %}
+{% block title %}Check your email — SecureBank{% endblock %}
+{% block side %}
+  <h1>Confirm this<br>sign-in.</h1>
+  <p>This login came from a device, country or network we don't recognise, so we've emailed you a confirmation link. Once you confirm, it is trusted and future logins stay seamless.</p>
+  <div class="signal-list"><div class="signal-item"><span class="dot"></span> Link valid for 15 minutes</div><div class="signal-item"><span class="dot"></span> Works from your phone or another browser</div></div>
+{% endblock %}
+{% block form %}
+{% from '_macros.html' import explain, icon %}
+<div class="step-icon warn">{{ icon('mail') }}</div>
+<h2>Check your email</h2>
+<div class="sub">We sent a confirmation link to <strong>{{ email }}</strong>.</div>
+{% if ra and ra.triggered %}<div class="mb-3">{{ explain(ra) }}</div>{% endif %}
+<form method="post" class="mb-2"><input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <button class="btn-primary-navy">I've confirmed — continue</button></form>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><input type="hidden" name="action" value="resend">
+  <button class="btn-outline-flat w-100">Resend email</button></form>
+{% if demo_mode %}<div class="demo-hint mt-3">Demo: this prototype has no mail server — <a href="{{ url_for('dev.outbox') }}" target="_blank">open the demo mailbox</a>.{% if ra and ra.score is not none %} Risk score {{ ra.score }} ({{ ra.level }}{% if ra.policy_note %}, {{ ra.policy_note }}{% endif %}).{% endif %}</div>{% endif %}
+<div class="auth-footnote"><a href="{{ url_for('auth.login') }}">Cancel</a></div>
+{% endblock %}

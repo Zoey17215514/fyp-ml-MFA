@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head>{% include '_head.html' %}<title>Access Blocked — SecureBank</title></head>
+<body>
+{% from '_macros.html' import explain %}
+<div class="blocked-shell"><div class="blocked-card">
+  <div class="blocked-icon">!</div>
+  <h2 style="font-size:21px;font-weight:700;margin-bottom:10px;">This login attempt was blocked</h2>
+  <p style="color:var(--ink-600);font-size:14px;margin-bottom:24px;">We detected unusual activity that didn't match your account's typical pattern, so we've blocked this session to keep your account safe.</p>
+  <div style="text-align:left;margin-bottom:24px;">{{ explain(ra) }}</div>
+  {% if demo_mode and ra and ra.score is not none %}<div class="demo-hint mb-3">Demo: risk score {{ ra.score }} ({{ ra.level }})</div>{% endif %}
+  <a href="#" class="btn-primary-navy d-block text-decoration-none mb-2" style="text-align:center;">Contact support</a>
+  <a href="{{ url_for('auth.login') }}" class="btn-outline-flat d-block text-decoration-none" style="text-align:center;">Return to login</a>
+</div></div></body></html>

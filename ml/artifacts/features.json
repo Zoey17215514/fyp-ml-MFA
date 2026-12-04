@@ -1,0 +1,23 @@
+[
+  "hist_log",
+  "new_country",
+  "new_asn",
+  "new_device",
+  "new_ip",
+  "prior_fail_log",
+  "gap_log",
+  "has_gap",
+  "country_freq",
+  "asn_freq",
+  "hour_sin",
+  "hour_cos",
+  "dow_sin",
+  "dow_cos",
+  "rtt_log",
+  "has_rtt",
+  "login_success",
+  "ip_hist_log",
+  "ip_new_user",
+  "ip_users_log",
+  "ip_fail_log"
+]

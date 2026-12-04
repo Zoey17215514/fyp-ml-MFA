@@ -1,0 +1,41 @@
+{% extends 'base_app.html' %}
+{% block title %}Users — SecureBank{% endblock %}
+{% block heading %}User management{% endblock %}
+{% block content %}
+<div class="card-flat">
+  <form method="get" class="d-flex gap-2 mb-3" style="max-width:420px;">
+    <input name="q" class="form-control" placeholder="Search username or e-mail" value="{{ q }}">
+    <button class="btn-teal">Search</button>
+  </form>
+  <table class="table-flat table-stack">
+    <tr><th>User</th><th>E-mail</th><th>Role</th><th>E-mail verified</th><th>MFA</th><th>Last login</th><th>Status</th><th></th></tr>
+    {% for r in rows %}{% set u = r.u %}<tr>
+      <td data-label="User"><strong>{{ u.username }}</strong></td>
+      <td data-label="E-mail">{{ u.email }}</td>
+      <td data-label="Role">{{ u.role }}</td>
+      <td data-label="E-mail verified">{{ 'No' if u.email_verified is false else 'Yes' }}</td>
+      <td data-label="MFA">{{ 'Linked' if u.totp_enabled else 'Not linked' }}</td>
+      <td data-label="Last login">{{ r.last|localtime }}</td>
+      <td data-label="Status"><span class="badge-status {{ 'active' if u.status=='active' else 'blocked' }}">{{ 'Active' if u.status=='active' else 'Deactivated' }}</span></td>
+      <td data-label="">
+        {% if u.id != me.id %}
+        <form method="post" action="{{ url_for('admin.set_status', uid=u.id) }}" class="status-form" data-name="{{ u.username }}" data-to="{{ 'blocked' if u.status=='active' else 'active' }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token }}"><input type="hidden" name="q" value="{{ q }}">
+          <input type="hidden" name="status" value="{{ 'blocked' if u.status=='active' else 'active' }}">
+          {% if u.status == 'active' %}<button class="btn-text-red">Deactivate</button>{% else %}<button class="btn-text-teal">Reactivate</button>{% endif %}
+        </form>{% endif %}
+      </td></tr>
+    {% else %}<tr><td colspan="8">No users found.</td></tr>{% endfor %}
+  </table>
+</div>
+<script>
+document.querySelectorAll('.status-form').forEach(f=>f.addEventListener('submit',e=>{
+  if(!window.Swal) return; e.preventDefault();
+  const off=f.dataset.to==='blocked';
+  Swal.fire({icon:off?'warning':'question',title:(off?'Deactivate ':'Reactivate ')+f.dataset.name+'?',
+    text:off?'They will be logged out and cannot log in until reactivated.':'They will be able to log in again.',
+    showCancelButton:true,confirmButtonText:off?'Deactivate':'Reactivate',confirmButtonColor:off?'#C0292B':'#0A3282'})
+   .then(r=>{if(r.isConfirmed)f.submit();});
+}));
+</script>
+{% endblock %}

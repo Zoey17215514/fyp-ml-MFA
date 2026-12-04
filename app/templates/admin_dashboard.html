@@ -1,0 +1,30 @@
+{% extends 'base_app.html' %}
+{% from '_macros.html' import badge %}
+{% block title %}Admin — SecureBank{% endblock %}
+{% block heading %}Security operations{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card"><div class="label">Login attempts (24h)</div><div class="value">{{ totals.logins }}</div></div>
+  <div class="stat-card"><div class="label">Low / seamless</div><div class="value">{{ totals.low }}</div></div>
+  <div class="stat-card"><div class="label">Medium / step-up</div><div class="value">{{ totals.medium }}</div></div>
+  <div class="stat-card"><div class="label">High / blocked</div><div class="value">{{ totals.high }}</div></div>
+</div>
+<div class="card-flat mb-4">
+  <div class="section-title">Risk engine</div>
+  <table class="table-flat">
+    <tr><td style="width:220px;color:var(--ink-600);">Status</td><td>{% if engine.ok %}<span class="badge-status active">Model loaded</span>{% else %}<span class="badge-status blocked">Fail-safe (step-up for all)</span> <span class="mono">{{ engine.error }}</span>{% endif %}</td></tr>
+    <tr><td style="color:var(--ink-600);">Model version</td><td class="mono">{{ engine.version }}</td></tr>
+    <tr><td style="color:var(--ink-600);">Thresholds</td><td>Medium ≥ {{ thresholds.medium }} · High ≥ {{ thresholds.high }}</td></tr>
+  </table>
+</div>
+<div class="card-flat">
+  <div class="section-title">Recent flagged logins</div>
+  <table class="table-flat">
+    <tr><th>Time</th><th>User</th><th>IP</th><th>Country</th><th>Risk</th><th>Score</th><th>Outcome</th><th>Indicators</th></tr>
+    {% for a in flagged %}<tr><td>{{ a.timestamp|localtime }}</td><td>{{ a.username_tried }}</td><td class="mono">{{ a.ip }}</td><td>{{ a.country }}</td>
+      <td>{{ badge(a.assessment) }}</td><td class="mono">{{ a.assessment.score if a.assessment.score is not none else '—' }}</td><td>{{ a.outcome_text }}</td>
+      <td style="font-size:12.5px;">{% for t in a.assessment.triggered %}{{ t.indicator.name }}{{ ', ' if not loop.last }}{% endfor %}</td></tr>
+    {% else %}<tr><td colspan="8">Nothing flagged yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

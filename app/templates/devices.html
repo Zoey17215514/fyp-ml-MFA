@@ -1,0 +1,15 @@
+{% extends 'base_app.html' %}
+{% block title %}Trusted Devices — SecureBank{% endblock %}
+{% block heading %}Trusted devices{% endblock %}
+{% block content %}
+<div class="card-flat">
+  <div class="section-title">Devices recognized on your account</div>
+  <p style="font-size:13.5px;color:var(--ink-600);">A device becomes trusted after a successful login (directly or after verification). Blocked attempts never create trust.</p>
+  {% for d in devices %}
+  <div class="device-card">
+    <div><strong>{{ d.label }}</strong> <span class="mono">({{ d.type }})</span>
+      <div class="meta">Last used {{ d.last|localtime }} · {{ d.country }} · {{ d.count }} login{{ 's' if d.count != 1 }} · first seen {{ d.first|localtime('%d %b %Y') }}</div></div>
+  </div>
+  {% else %}<p>No trusted devices yet.</p>{% endfor %}
+</div>
+{% endblock %}

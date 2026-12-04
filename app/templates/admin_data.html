@@ -1,0 +1,41 @@
+{% extends 'base_app.html' %}
+{% from '_macros.html' import badge %}
+{% block title %}Collected data — SecureBank{% endblock %}
+{% block heading %}Collected login data{% endblock %}
+{% block content %}
+<div class="card-flat mb-4">
+  <div class="section-title">Model decision vs your labels ({{ labelled }} labelled of {{ total }} logins)</div>
+  <p style="font-size:13px;color:var(--ink-600);">Logins made through the demo panel are excluded from this page and from the CSV. Label each login as <b>legit</b> (a real customer, normal use) or <b>attack</b> (a simulated or real attacker). Wrong-password attempts count as blocked.</p>
+  <table class="table-flat" style="max-width:560px;">
+    <tr><th>Ground truth</th><th>Allowed (Low)</th><th>Step-up (Medium)</th><th>Blocked (High)</th></tr>
+    <tr><td>Legit</td><td>{{ ev.legit.allow }}</td><td>{{ ev.legit.step_up }}</td><td>{{ ev.legit.block }}</td></tr>
+    <tr><td>Attack</td><td>{{ ev.attack.allow }}</td><td>{{ ev.attack.step_up }}</td><td>{{ ev.attack.block }}</td></tr>
+  </table>
+  {% set atk = ev.attack.allow + ev.attack.step_up + ev.attack.block %}{% set leg = ev.legit.allow + ev.legit.step_up + ev.legit.block %}
+  <p style="font-size:13px;margin-top:10px;">
+    {% if atk %}Attacks stopped or challenged: <b>{{ ev.attack.step_up + ev.attack.block }}/{{ atk }}</b> ({{ (100*(ev.attack.step_up + ev.attack.block)/atk)|round(1) }}%). {% endif %}
+    {% if leg %}Legit logins with no friction: <b>{{ ev.legit.allow }}/{{ leg }}</b> ({{ (100*ev.legit.allow/leg)|round(1) }}%).{% endif %}
+  </p>
+  <a class="btn-teal text-decoration-none" href="{{ url_for('admin.export_csv') }}">Export CSV (anonymised)</a>
+  <a class="btn-outline-flat text-decoration-none" href="{{ url_for('admin.export_csv', anonymise=0) }}">Export CSV (raw, for your own analysis)</a>
+</div>
+<div class="card-flat">
+  <form class="mb-3" method="get"><input name="user" value="{{ user }}" class="form-control form-control-sm d-inline-block" style="width:200px" placeholder="filter by username"> <button class="btn-outline-flat">Filter</button></form>
+  <table class="table-flat">
+    <tr><th>Time</th><th>User</th><th>IP</th><th>Country / ASN</th><th>Device</th><th>Risk</th><th>Score</th><th>Outcome</th><th>Label</th></tr>
+    {% for a in rows %}<tr>
+      <td>{{ a.timestamp|localtime }}</td><td>{{ a.username_tried }}</td><td class="mono">{{ a.ip }}</td><td>{{ a.country }} / {{ a.asn }}</td>
+      <td>{{ a.device_label }}</td><td>{{ badge(a.assessment) }}</td>
+      <td class="mono">{{ a.assessment.score if a.assessment and a.assessment.score is not none else '—' }}</td><td>{{ a.outcome_text }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.label', attempt_id=a.id) }}" style="display:flex;gap:4px;align-items:center;">
+          <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+          <button name="truth" value="legit" class="btn-outline-flat" style="padding:2px 8px;{{ 'background:var(--teal-100);' if a.ground_truth=='legit' }}">legit</button>
+          <button name="truth" value="attack" class="btn-outline-flat" style="padding:2px 8px;{{ 'background:var(--red-100);' if a.ground_truth=='attack' }}">attack</button>
+          {% if a.ground_truth %}<button name="truth" value="" class="btn-text-red">clear</button>{% endif %}
+        </form>
+      </td></tr>
+    {% else %}<tr><td colspan="9">No logins collected yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

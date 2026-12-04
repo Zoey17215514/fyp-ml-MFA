@@ -1,0 +1,16 @@
+{% extends 'base_auth.html' %}
+{% block title %}Activate your account — SecureBank{% endblock %}
+{% block side %}
+  <h1>One last step:<br>confirm your e-mail.</h1>
+  <p>We've sent an activation link to your inbox. Your account stays locked until you open it, so nobody can register with an address that isn't theirs.</p>
+  <div class="signal-list"><div class="signal-item"><span class="dot"></span> Link valid for 60 minutes</div><div class="signal-item"><span class="dot"></span> Next: link your authenticator app</div></div>
+{% endblock %}
+{% block form %}
+{% from '_macros.html' import icon %}
+<div class="step-icon">{{ icon('mail') }}</div>
+<h2>Check your email</h2>
+<div class="sub">We sent an activation link to <strong>{{ email }}</strong>. Open it on this device to continue.</div>
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="btn-outline-flat w-100">Resend activation email</button></form>
+{% if demo_mode %}<div class="demo-hint mt-3">Demo: this prototype may have no mail server — <a href="{{ url_for('dev.outbox') }}" target="_blank">open the demo mailbox</a>.</div>{% endif %}
+<div class="auth-footnote"><a href="{{ url_for('auth.login') }}">Back to log in</a></div>
+{% endblock %}

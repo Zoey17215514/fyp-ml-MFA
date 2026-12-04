@@ -1,0 +1,26 @@
+{% extends 'base_auth.html' %}
+{% block title %}Forgot password — SecureBank{% endblock %}
+{% block side %}
+  <h1>Locked out?<br>We'll get you back in.</h1>
+  <p>Enter your username or e-mail and we'll send a secure link to choose a new password. The link works once and expires in 15 minutes.</p>
+{% endblock %}
+{% block form %}
+{% from '_macros.html' import icon %}
+{% if sent %}
+  <div class="step-icon ok">{{ icon('mail') }}</div>
+  <h2>Check your email</h2>
+  <div class="sub">If an account matches what you entered, a password-reset link is on its way. It expires in 15 minutes.</div>
+  {% if demo_mode %}<div class="demo-hint mb-3">Demo: <a href="{{ url_for('dev.outbox') }}" target="_blank">open the demo mailbox</a>.</div>{% endif %}
+  <a href="{{ url_for('auth.login') }}" class="btn-primary-navy d-block text-decoration-none" style="text-align:center;">Back to log in</a>
+{% else %}
+<form method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <div class="step-icon">{{ icon('key') }}</div>
+  <h2>Reset your password</h2>
+  <div class="sub">Enter your username or e-mail address.</div>
+  <div class="mb-4"><label class="form-label">Username or e-mail</label><input name="identifier" class="form-control" autocomplete="username" required autofocus></div>
+  <button class="btn-primary-navy">Send reset link</button>
+  <div class="auth-footnote"><a href="{{ url_for('auth.login') }}">Back to log in</a></div>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base_auth.html' %}
+{% block title %}New password — SecureBank{% endblock %}
+{% block side %}<h1>Choose a new<br>password.</h1><p>Pick something you don't use anywhere else. Once saved, the link in your e-mail stops working.</p>{% endblock %}
+{% block form %}
+{% from '_macros.html' import icon %}
+<form method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <div class="step-icon">{{ icon('lock') }}</div>
+  <h2>Set a new password</h2>
+  <div class="sub">At least 8 characters, mixing letters and numbers.</div>
+  <div class="mb-3"><label class="form-label">New password</label><input name="password" type="password" class="form-control" autocomplete="new-password" required autofocus></div>
+  <div class="mb-4"><label class="form-label">Confirm new password</label><input name="confirm" type="password" class="form-control" autocomplete="new-password" required></div>
+  <button class="btn-primary-navy">Save password</button>
+</form>
+{% endblock %}

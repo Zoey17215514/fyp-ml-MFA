@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head>{% include '_head.html' %}<title>{% block title %}SecureBank{% endblock %}</title></head>
+<body>
+{% from '_macros.html' import flashes, brand, icon %}
+<div class="app-shell {{ 'has-bottom-nav' if me.role != 'admin' }}">
+  <div class="sidebar-backdrop" id="backdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    {{ brand() }}
+    <nav>
+      {% if me.role == 'admin' %}
+        <a href="{{ url_for('admin.dashboard') }}" class="nav-link {{ 'active' if request.endpoint=='admin.dashboard' }}">{{ icon('shield') }} Admin dashboard</a>
+        <a href="{{ url_for('admin.data') }}" class="nav-link {{ 'active' if request.endpoint=='admin.data' }}">{{ icon('list') }} Collected data</a>
+        <a href="{{ url_for('admin.users') }}" class="nav-link {{ 'active' if request.endpoint=='admin.users' }}">{{ icon('user') }} Users</a>
+      {% else %}
+        <a href="{{ url_for('customer.dashboard') }}" class="nav-link {{ 'active' if active=='dashboard' }}">{{ icon('home') }} Home</a>
+        <a href="{{ url_for('customer.history') }}" class="nav-link {{ 'active' if active=='history' }}">{{ icon('clock') }} Login history</a>
+        <a href="{{ url_for('customer.devices') }}" class="nav-link {{ 'active' if active=='devices' }}">{{ icon('device') }} Trusted devices</a>
+        <a href="{{ url_for('customer.profile') }}" class="nav-link {{ 'active' if active=='profile' }}">{{ icon('user') }} Account settings</a>
+        {% if demo_mode %}<a href="{{ url_for('customer.demo_levels') }}" class="nav-link {{ 'active' if active=='demo' }}">{{ icon('shield') }} Risk level demo</a>{% endif %}
+      {% endif %}
+    </nav>
+    <div class="sidebar-footer">
+      Logged in as {{ me.username }}
+      <form method="post" action="{{ url_for('auth.logout') }}" class="mt-2" onsubmit="try{sessionStorage.removeItem('mfaRemind')}catch(e){}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <button class="btn-outline-flat" style="color:#fff;border-color:rgba(255,255,255,.25);padding:4px 10px;font-size:12px;">Log out</button>
+      </form>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="lead"><button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <h1>{% block heading %}{% endblock %}</h1></div>
+      <div class="account-chip"><div class="avatar">{{ me.initials }}</div> <span class="name">{{ me.full_name or me.username }}</span></div>
+    </div>
+    <div class="content">
+      {{ flashes() }}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% if me.role != 'admin' %}
+<nav class="bottom-nav" aria-label="Main">
+  <a href="{{ url_for('customer.dashboard') }}" class="{{ 'active' if active=='dashboard' }}">{{ icon('home') }}Home</a>
+  <a href="{{ url_for('customer.history') }}" class="{{ 'active' if active=='history' }}">{{ icon('clock') }}Activity</a>
+  <a href="{{ url_for('customer.devices') }}" class="{{ 'active' if active=='devices' }}">{{ icon('device') }}Devices</a>
+  <a href="{{ url_for('customer.profile') }}" class="{{ 'active' if active=='profile' }}">{{ icon('user') }}Profile</a>
+</nav>
+{% endif %}
+{% if me and not me.totp_enabled %}
+<script>
+(function(){
+  if (!window.Swal) return;
+  var k = 'mfaRemind';
+  try { if (sessionStorage.getItem(k)) return; } catch (e) {}
+  Swal.fire({
+    icon: 'warning', title: 'Protect your account with MFA',
+    html: 'You have not linked an authenticator app yet. Without it, any new device must be approved by e-mail only. Linking takes about a minute.',
+    showCancelButton: true, confirmButtonText: 'Link authenticator now', cancelButtonText: 'Remind me later',
+    confirmButtonColor: '#0A3282', cancelButtonColor: '#8C97AB', reverseButtons: true, allowOutsideClick: false
+  }).then(function(r){
+    if (r.isConfirmed) { window.location.href = "{{ url_for('auth.totp_setup') }}"; }
+    else { try { sessionStorage.setItem(k, '1'); } catch (e) {} }
+  });
+})();
+</script>
+{% endif %}
+<script>
+(function(){const sb=document.getElementById('sidebar'),bd=document.getElementById('backdrop'),bt=document.getElementById('menuToggle');
+function set(o){sb.classList.toggle('open',o);bd.classList.toggle('show',o);bt.setAttribute('aria-expanded',o);}
+bt.addEventListener('click',()=>set(!sb.classList.contains('open')));bd.addEventListener('click',()=>set(false));
+sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>set(false)));})();
+</script>
+</body></html>

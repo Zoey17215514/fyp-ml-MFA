@@ -1,0 +1,15 @@
+# DuckDB scratch files - huge, regenerated automatically, never needed in git
+**/_duckdb_tmp/
+*.duckdb
+
+# Large data files - not meant to be committed
+data/*.csv
+data/*.mmdb
+data/*.mmdb.gz
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+instance/

@@ -1,0 +1,18 @@
+{% extends 'base_app.html' %}
+{% from '_macros.html' import badge %}
+{% block title %}Login History — SecureBank{% endblock %}
+{% block heading %}Login history & risk alerts{% endblock %}
+{% block content %}
+<div class="card-flat">
+  <table class="table-flat table-stack">
+    <tr><th>Date & time</th><th>Device</th><th>Country</th><th>IP address</th><th>Risk</th>{% if demo_mode %}<th>Score</th>{% endif %}<th>Outcome</th><th>Reasons</th></tr>
+    {% for a in attempts %}<tr>
+      <td data-label="Date & time">{{ a.timestamp|localtime }}</td><td data-label="Device">{{ a.device_label }}</td><td data-label="Country">{{ a.country }}</td><td data-label="IP address" class="mono">{{ a.ip }}</td>
+      <td data-label="Risk">{{ badge(a.assessment) }}</td>
+      {% if demo_mode %}<td data-label="Score" class="mono">{{ a.assessment.score if a.assessment and a.assessment.score is not none else '—' }}</td>{% endif %}
+      <td data-label="Outcome">{{ a.outcome_text }}</td>
+      <td data-label="Reasons" style="font-size:12.5px;color:var(--ink-600);">{% if a.assessment %}{% for t in a.assessment.triggered %}{{ t.indicator.name }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}</td>
+    </tr>{% else %}<tr><td colspan="8">No activity yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

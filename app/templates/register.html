@@ -1,0 +1,31 @@
+{% extends 'base_auth.html' %}
+{% block title %}Register — SecureBank{% endblock %}
+{% block side %}
+  <h1>Set up your account<br>in a few steps.</h1>
+  <p>Once registered, your device and location are recognized automatically — future logins stay quick, with extra checks only when something looks different.</p>
+  <div class="signal-list">
+    <div class="signal-item"><span class="dot"></span> Bank-grade credential protection</div>
+    <div class="signal-item"><span class="dot"></span> E-mail confirmation of your new account</div>
+    <div class="signal-item"><span class="dot"></span> Authenticator app linked at sign-up</div>
+  </div>
+{% endblock %}
+{% block form %}
+<form method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <h2>Open your account</h2>
+  <div class="sub">We'll e-mail you a link to activate it.</div>
+  <div class="mb-3"><label class="form-label">Username</label><input name="username" class="form-control" value="{{ form.get('username','') }}" required></div>
+  <div class="mb-3"><label class="form-label">Email address</label><input name="email" type="email" class="form-control" value="{{ form.get('email','') }}" required></div>
+  <div class="mb-3"><label class="form-label">Password</label><input name="password" type="password" class="form-control" required></div>
+  <div class="mb-4"><label class="form-label">Confirm password</label><input name="confirm" type="password" class="form-control" required></div>
+  <div class="risk-context-card" style="font-size:12.5px;">
+    <strong>Research prototype — not a real bank.</strong> Use a throw-away password, never one you use elsewhere.
+    To evaluate the risk model, we record your login details: IP address, approximate location, device/browser,
+    time and round-trip time. Data is used only for this student project and reported anonymously.
+  </div>
+  <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="consent" id="consent" value="1" required>
+    <label class="form-check-label" for="consent" style="font-size:13px;">I understand and consent to this data being collected.</label></div>
+  <button class="btn-primary-navy">Create account</button>
+  <div class="auth-footnote">Already a customer? <a href="{{ url_for('auth.login') }}">Log in</a></div>
+</form>
+{% endblock %}

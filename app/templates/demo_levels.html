@@ -1,0 +1,33 @@
+{% extends 'base_app.html' %}
+{% block title %}Risk level demo — SecureBank{% endblock %}
+{% block heading %}Risk level demo{% endblock %}
+{% block content %}
+<div class="card-flat mb-4">
+  <div class="section-title">Same account, different login contexts</div>
+  <p style="font-size:13.5px;color:var(--ink-600);margin-bottom:6px;">
+    Each row is a simulated login for <b>{{ me.username }}</b>, scored by the trained Random Forest + SVM model, then adjusted by the policy rules.
+    Nothing is saved. Model thresholds: Medium ≥ {{ th.medium }}, High ≥ {{ th.high }}.</p>
+  <table class="table-flat table-stack">
+    <tr><th>Scenario</th><th>Model score</th><th>Model level</th><th>Final risk level</th><th>Action</th><th>Why</th></tr>
+    {% for x in rows %}{% set r = x.r %}
+    <tr>
+      <td data-label="Scenario"><b>{{ x.label }}</b></td>
+      <td data-label="Model score" class="mono">{{ r.score if r.score is not none else '—' }}</td>
+      <td data-label="Model level"><span class="badge-risk {{ r.model_level|lower }}">{{ r.model_level }}</span></td>
+      <td data-label="Final level"><span class="badge-risk {{ r.level|lower }}">{{ r.level }}</span></td>
+      <td data-label="Action"><b>{{ x.action }}</b></td>
+      <td data-label="Why" style="font-size:12.5px;color:var(--ink-600);">
+        {% for code, detail in r.flags %}{{ detail }}{{ '; ' if not loop.last }}{% else %}Matches usual pattern{% endfor %}
+        {% if r.policy_note %}<br><span class="mono">{{ r.policy_note }}</span>{% endif %}
+      </td>
+    </tr>{% endfor %}
+  </table>
+</div>
+<div class="card-flat">
+  <div class="section-title">How to read this</div>
+  <p style="font-size:13.5px;color:var(--ink-600);margin:0;">
+    <b>Model level</b> is what the machine-learning score alone says. <b>Final risk level</b> is after the policy rules
+    (new device → TOTP code, new country/network → e-mail confirmation, credential-stuffing IP → block). Rules can raise a level, never lower it.
+    To try a scenario for real, log out and choose it in the demo panel on the login page.</p>
+</div>
+{% endblock %}

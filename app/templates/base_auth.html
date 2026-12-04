@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head>{% include '_head.html' %}<title>{% block title %}SecureBank{% endblock %}</title></head>
+<body>
+{% from '_macros.html' import flashes, brand, icon %}
+<div class="auth-shell">
+  <div class="auth-side">
+    {{ brand() }}
+    {% block side %}{% endblock %}
+    <div class="bank-card" aria-hidden="true"><div class="chip"></div><div class="num">&bull;&bull;&bull;&bull; &nbsp;&bull;&bull;&bull;&bull; &nbsp;&bull;&bull;&bull;&bull; &nbsp;4821</div><div class="row"><span>Secured by risk-adaptive MFA</span><span>SecureBank</span></div></div>
+  </div>
+  <div class="auth-form-wrap">
+    <div class="mobile-brand">{{ brand() }}</div>
+    <div class="auth-form">
+      {{ flashes() }}
+      {% block form %}{% endblock %}
+      <div class="secure-note">{{ icon('lock') }} 256-bit encrypted connection &middot; Research prototype</div>
+    </div>
+  </div>
+</div>
+{% block scripts %}{% endblock %}
+</body></html>

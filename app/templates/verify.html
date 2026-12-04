@@ -1,0 +1,39 @@
+{% extends 'base_auth.html' %}
+{% block title %}Verify It's You — SecureBank{% endblock %}
+{% block side %}
+  <h1>One more step to<br>confirm it's you.</h1>
+  <p>This login looks different from your usual activity. A quick code from your authenticator app keeps your account safe without slowing down future logins.</p>
+  <div class="signal-list">
+    <div class="signal-item"><span class="dot"></span> This step only appears when something looks new</div>
+    <div class="signal-item"><span class="dot"></span> Recognized devices skip this in future</div>
+  </div>
+{% endblock %}
+{% block form %}
+{% from '_macros.html' import explain, icon %}
+<form method="post" id="vf">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  <input type="hidden" name="code" id="code">
+  <div class="step-icon">{{ icon('key') }}</div>
+  <h2>Enter verification code</h2>
+  <div class="sub">Open your authenticator app and enter the 6-digit code.</div>
+  {% if ra and ra.triggered %}<div class="mb-3">{{ explain(ra) }}</div>
+  {% else %}<div class="risk-context-card">We noticed activity that differs from your usual pattern.</div>{% endif %}
+  <div class="totp-row">{% for i in range(6) %}<input class="totp-box" maxlength="1" inputmode="numeric" autocomplete="off">{% endfor %}</div>
+  <button class="btn-primary-navy">Verify and continue</button>
+  <div class="auth-footnote">{{ left }} attempt{{ 's' if left != 1 }} remaining · <a href="{{ url_for('auth.login') }}">Cancel</a></div>
+  {% if demo_mode and ra and ra.score is not none %}<div class="demo-hint mt-3">Demo: risk score {{ ra.score }} ({{ ra.level }})</div>{% endif %}
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+const boxes=[...document.querySelectorAll('.totp-box')], hid=document.getElementById('code');
+const sync=()=>hid.value=boxes.map(b=>b.value).join('');
+boxes[0].focus();
+boxes.forEach((b,i)=>{
+  b.addEventListener('input',()=>{b.value=b.value.replace(/\D/g,'');sync();if(b.value&&boxes[i+1])boxes[i+1].focus();});
+  b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&boxes[i-1])boxes[i-1].focus();});
+  b.addEventListener('paste',e=>{const t=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);if(!t)return;e.preventDefault();[...t].forEach((c,j)=>boxes[j].value=c);sync();});
+});
+document.getElementById('vf').addEventListener('submit',sync);
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base_app.html' %}
+{% from '_macros.html' import badge, explain, icon %}
+{% block title %}Home — SecureBank{% endblock %}
+{% block heading %}Hi, {{ (me.full_name or me.username).split()[0] }}{% endblock %}
+{% block content %}
+<div class="hero-grid">
+  <div class="account-card">
+    <div class="type"><span>Savings Account</span><span class="tag">Demo data</span></div>
+    <div class="bal-label">Available balance</div>
+    <div class="bal"><small>RM</small>{{ '{:,.2f}'.format(balance) }}</div>
+    <div class="acct">{{ acct }}</div>
+  </div>
+  <div class="security-card">
+    <div class="head">{{ icon('shield') }} Security centre</div>
+    <div class="sec-row"><span>Account status</span><b><span class="badge-status {{ 'active' if me.status=='active' else 'blocked' }}">{{ me.status|capitalize }}</span></b></div>
+    <div class="sec-row"><span>Previous login</span><b>{{ last_login|localtime }}</b></div>
+    <div class="sec-row"><span>Trusted devices</span><b>{{ n_devices }}</b></div>
+    <div class="sec-row"><span>Risk alerts (30 days)</span><b>{{ n_alerts }}</b></div>
+    <div class="sec-row"><span>Authenticator app</span><b>{{ 'Linked' if me.totp_enabled else 'Not linked' }}</b></div>
+  </div>
+</div>
+
+<div class="quick-grid">
+  <div class="quick" data-demo><div class="ic">{{ icon('send') }}</div>Transfer</div>
+  <div class="quick" data-demo><div class="ic">{{ icon('bill') }}</div>Pay bills</div>
+  <div class="quick" data-demo><div class="ic">{{ icon('plus') }}</div>Top up</div>
+  <div class="quick" data-demo><div class="ic">{{ icon('card') }}</div>Cards</div>
+</div>
+
+<div class="card-flat mb-4">
+  <div class="section-title">Recent login activity</div>
+  <table class="table-flat table-stack">
+    <tr><th>Date & time</th><th>Device</th><th>Location</th><th>Risk</th><th>Outcome</th></tr>
+    {% for a in recent %}<tr>
+      <td data-label="Date & time">{{ a.timestamp|localtime }}</td><td data-label="Device">{{ a.device_label }}</td><td data-label="Location">{{ a.country }}</td>
+      <td data-label="Risk">{{ badge(a.assessment) }}</td><td data-label="Outcome">{{ a.outcome_text }}</td></tr>
+    {% else %}<tr><td colspan="5">No activity yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% if flagged %}
+<div class="card-flat">
+  <div class="section-title">Why we flagged your last unusual login ({{ flagged.timestamp|localtime }})</div>
+  {{ explain(flagged.assessment) }}
+</div>
+{% endif %}
+<div class="toast-demo" id="toast">Payments aren't part of this research prototype — only the login security is.</div>
+<script>
+document.querySelectorAll('[data-demo]').forEach(el=>el.addEventListener('click',()=>{const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}));
+</script>
+{% endblock %}

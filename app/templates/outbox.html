@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head>{% include '_head.html' %}<title>Demo mailbox</title></head>
+<body style="background:var(--paper);"><div class="container py-4" style="max-width:720px;">
+  <h4>Demo mailbox <small style="font-size:13px;color:var(--ink-400);">(prototype only — replaces a real email server)</small></h4>
+  {% for m in mails %}
+  <div class="card-flat mb-3">
+    <div class="mono">To: {{ m.to }} · {{ m.time|localtime }} · {% if m.sent %}<span style="color:var(--teal-600);">sent by SMTP</span>{% else %}<span style="color:var(--amber-500);">not sent: {{ m.error }}</span>{% endif %}</div>
+    <div class="section-title mt-1">{{ m.subject }}</div>
+    <pre style="white-space:pre-wrap;font-family:inherit;font-size:13.5px;">{{ m.body }}</pre>
+    {% if m.link %}<a class="btn-teal text-decoration-none" href="{{ m.link }}">Open activation link</a>{% endif %}
+  </div>
+  {% else %}<p>No emails yet.</p>{% endfor %}
+</div></body></html>
